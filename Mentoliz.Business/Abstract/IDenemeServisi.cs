@@ -35,4 +35,13 @@ public interface IDenemeServisi
 
     // ana sayfa istatistiği için, bu hafta içinde sisteme kaydedilmiş deneme sayısı
     Task<int> BuHaftaGirilenSayisiniHesaplaAsync();
+
+    // kurumdan gelen pdf raporunu okuyup sınıf/öğrenci eşleştirmesi yapılmış önizleme satırlarını hazırlar, henüz kaydetmez
+    Task<DenemePdfOnizlemeDTO> PdfOnizlemeHazirlaAsync(int denemeId, Stream pdfDosyasi);
+
+    // önizlemede onaylanan satırları kaydeder, eşleşmeyen öğrencileri otomatik oluşturur
+    Task<IslemSonucu> PdfSatirlariniKaydetAsync(int denemeId, List<DenemePdfSatiriDTO> satirlar);
+
+    // deneme henüz yokken doğrudan pdf'ten oluşturma akışı için, sınav adını ve ders sayısını da pdf'ten çıkarmaya çalışır
+    Task<DenemePdfYeniDenemeOnizlemeDTO> PdfIleYeniDenemeOnizlemeHazirlaAsync(Stream pdfDosyasi);
 }

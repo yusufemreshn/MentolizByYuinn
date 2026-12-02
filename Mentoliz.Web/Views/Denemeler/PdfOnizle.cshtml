@@ -1,0 +1,121 @@
+@model PdfOnizleViewModel
+
+@{
+    ViewData["Title"] = "PDF Önizleme";
+    var testler = Model.SinavTuru.Testler.OrderBy(t => t.Sira).ToList();
+}
+
+<div class="mb-3">
+    <h2 class="h5 mb-1">@Model.Deneme.Ad</h2>
+    <div class="text-body-secondary small">@Model.Deneme.SinavTuruAdi · @Model.Deneme.Tarih.ToString("dd.MM.yyyy")</div>
+</div>
+
+@if (Model.Onizleme.Uyarilar.Count > 0)
+{
+    <div class="alert alert-warning">
+        <ul class="mb-0">
+            @foreach (var uyari in Model.Onizleme.Uyarilar)
+            {
+                <li>@uyari</li>
+            }
+        </ul>
+    </div>
+}
+
+@if (Model.Onizleme.Satirlar.Count == 0)
+{
+    <div class="rp-kart">
+        <partial name="_BosDurum" model="@(new BosDurumViewModel { Ikon = "bi-file-earmark-pdf", Mesaj = "PDF'ten okunabilir öğrenci satırı bulunamadı." })" />
+    </div>
+}
+else
+{
+    <form asp-action="PdfKaydet" method="post">
+        <input type="hidden" name="denemeId" value="@Model.Deneme.Id" />
+
+        <div class="small text-body-secondary mb-2">
+            Sarı satırlar sistemdeki bir sınıfla otomatik eşleşmedi. İsterseniz sınıfı burada seçebilirsiniz, seçmezseniz
+            öğrenci sınıfsız olarak kaydedilir ve sonradan öğrenci kartından sınıf atayabilirsiniz.
+            Eşleşmeyen öğrenciler kaydedince otomatik oluşturulacak.
+        </div>
+
+        <div class="rp-tablo-sarici mb-3">
+            <table class="table table-bordered align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="align-middle">Ad</th>
+                        <th rowspan="2" class="align-middle">Soyad</th>
+                        <th rowspan="2" class="align-middle">Okunan Sınıf</th>
+                        <th rowspan="2" class="align-middle">Sınıf</th>
+                        <th rowspan="2" class="align-middle">Öğrenci</th>
+                        @foreach (var test in testler)
+                        {
+                            <th colspan="2" class="text-center">@test.DersAdi</th>
+                        }
+                        <th rowspan="2" class="align-middle text-center">Puan</th>
+                        <th rowspan="2" class="align-middle text-center">Genel<br />Sıra</th>
+                        <th rowspan="2" class="align-middle text-center">İl<br />Sıra</th>
+                        <th rowspan="2" class="align-middle text-center">İlçe<br />Sıra</th>
+                        <th rowspan="2" class="align-middle text-center">Kurum<br />Sıra</th>
+                        <th rowspan="2" class="align-middle text-center">Atla</th>
+                    </tr>
+                    <tr>
+                        @foreach (var test in testler)
+                        {
+                            <th class="text-center small">D</th>
+                            <th class="text-center small">Y</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Onizleme.Satirlar.Count; i++)
+                    {
+                        var satir = Model.Onizleme.Satirlar[i];
+                        <tr class="@(satir.EslesenSinifId is null ? "table-warning" : "")">
+                            <input type="hidden" asp-for="Onizleme.Satirlar[i].EslesenOgrenciId" />
+                            <input type="hidden" asp-for="Onizleme.Satirlar[i].YeniOgrenciMi" />
+                            <input type="hidden" asp-for="Onizleme.Satirlar[i].SonucId" />
+                            <input type="hidden" asp-for="Onizleme.Satirlar[i].OgrenciNo" />
+                            @for (var j = 0; j < satir.Detaylar.Count; j++)
+                            {
+                                <input type="hidden" asp-for="Onizleme.Satirlar[i].Detaylar[j].PdfSutunIndex" />
+                            }
+                            <td style="min-width:120px;"><input type="text" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].Ad" /></td>
+                            <td style="min-width:120px;"><input type="text" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].Soyad" /></td>
+                            <td class="text-body-secondary small">@satir.OkunanSinifMetni</td>
+                            <td style="min-width:140px;">
+                                <select class="form-select form-select-sm" asp-for="Onizleme.Satirlar[i].EslesenSinifId" asp-items="@(new SelectList(Model.SinifSecenekleri, "Id", "Ad", satir.EslesenSinifId))">
+                                    <option value="">Seçin</option>
+                                </select>
+                            </td>
+                            <td>
+                                @if (satir.YeniOgrenciMi)
+                                {
+                                    <span class="rp-rozet rp-rozet-notr">Yeni</span>
+                                }
+                                else
+                                {
+                                    <span class="rp-rozet rp-rozet-basari">Mevcut</span>
+                                }
+                            </td>
+                            @for (var j = 0; j < satir.Detaylar.Count; j++)
+                            {
+                                <td style="width:60px;"><input type="number" min="0" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].Detaylar[j].Dogru" /></td>
+                                <td style="width:60px;"><input type="number" min="0" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].Detaylar[j].Yanlis" /></td>
+                            }
+                            <td style="width:90px;"><input type="number" step="0.001" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].Puan" /></td>
+                            <td style="width:80px;"><input type="number" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].GenelSira" /></td>
+                            <td style="width:80px;"><input type="number" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].IlSira" /></td>
+                            <td style="width:80px;"><input type="number" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].IlceSira" /></td>
+                            <td style="width:80px;"><input type="number" class="form-control form-control-sm" asp-for="Onizleme.Satirlar[i].KurumSira" /></td>
+                            <td class="text-center"><input type="checkbox" class="form-check-input" asp-for="Onizleme.Satirlar[i].AtlaMi" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Sonuçları Kaydet</button>
+        <a asp-action="Detay" asp-route-id="@Model.Deneme.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+}

@@ -1,0 +1,26 @@
+@model PdfYukleViewModel
+
+@{
+    ViewData["Title"] = "PDF ile Sonuç Yükle";
+}
+
+<div class="mb-3">
+    <h2 class="h5 mb-1">@Model.Deneme.Ad</h2>
+    <div class="text-body-secondary small">@Model.Deneme.SinavTuruAdi · @Model.Deneme.Tarih.ToString("dd.MM.yyyy")</div>
+</div>
+
+<div class="rp-kart">
+    <form asp-action="PdfYukle" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="denemeId" value="@Model.Deneme.Id" />
+        <div class="mb-3">
+            <label class="form-label">Kurum raporu (PDF)</label>
+            <input type="file" name="dosya" accept="application/pdf" class="form-control" required />
+            <div class="form-text">
+                Kurumun verdiği öğrenci listesi PDF'i yüklenir, sistem satırları okuyup bir önizleme ekranı gösterir.
+                Sonuçlar veritabanına yazılmadan önce burada kontrol edip düzeltebilirsiniz.
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Yükle ve Önizle</button>
+        <a asp-action="Detay" asp-route-id="@Model.Deneme.Id" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>

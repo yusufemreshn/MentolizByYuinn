@@ -16,5 +16,16 @@ public class DenemeSonuc : BaseEntity
     // öğrenci denemeye girmediyse net hesabına dahil edilmesin diye bu alan var
     public bool KatilmadiMi { get; set; }
 
+    // kurumun kendi hesapladığı puan, bizim net üzerinden hesaplayamadığımız için saklıyoruz
+    public decimal? Puan { get; set; }
+
+    public int? GenelSira { get; set; }
+
+    public int? IlSira { get; set; }
+
+    public int? IlceSira { get; set; }
+
+    public int? KurumSira { get; set; }
+
     public ICollection<DenemeSonucDetay> Detaylar { get; set; } = new List<DenemeSonucDetay>();
 }

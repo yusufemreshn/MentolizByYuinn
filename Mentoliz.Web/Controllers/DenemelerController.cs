@@ -259,6 +259,157 @@ public class DenemelerController : Controller
         return Json(sonuc);
     }
 
+    public IActionResult PdfIleOlustur() => View();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PdfIleOlustur(IFormFile? dosya)
+    {
+        if (dosya is null || dosya.Length == 0)
+        {
+            TempData["HataMesaji"] = "Lütfen bir PDF dosyası seçin.";
+            return View();
+        }
+
+        if (!Path.GetExtension(dosya.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["HataMesaji"] = "Sadece PDF dosyası yüklenebilir.";
+            return View();
+        }
+
+        if (dosya.Length > PdfAzamiBoyutBayt)
+        {
+            TempData["HataMesaji"] = "Dosya boyutu çok büyük, en fazla 20 MB yüklenebilir.";
+            return View();
+        }
+
+        DenemePdfYeniDenemeOnizlemeDTO onizleme;
+        await using (var akis = dosya.OpenReadStream())
+        {
+            onizleme = await _denemeServisi.PdfIleYeniDenemeOnizlemeHazirlaAsync(akis);
+        }
+
+        var model = new PdfYeniDenemeOnizleViewModel
+        {
+            Deneme = new DenemeKaydetDTO
+            {
+                Ad = onizleme.SinavAdiOnerisi ?? string.Empty,
+                Tarih = DateTime.Today,
+                SinavTuruId = onizleme.UyusanSinavTuruIdleri.Count == 1 ? onizleme.UyusanSinavTuruIdleri[0] : 0
+            },
+            SinavTuruSecenekleri = await _sinavTuruServisi.ListeleAsync(),
+            SinifSecenekleri = await _sinifServisi.ListeleAsync(),
+            Onizleme = onizleme
+        };
+
+        return View("PdfYeniDenemeOnizle", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    // kalabalık sınıflarda satır başına yirmi otuz alan olduğundan form hızla asp.net core'un varsayılan bin yirmi dört alan sınırını aşıyor, aşılınca antiforgery token'ı bile okunamıyordu
+    [RequestFormLimits(ValueCountLimit = 20000)]
+    public async Task<IActionResult> PdfIleOlusturKaydet(DenemeKaydetDTO deneme, [Bind(Prefix = "Onizleme.Satirlar")] List<DenemePdfSatiriDTO> satirlar)
+    {
+        var denemeSonucu = await _denemeServisi.EkleAsync(deneme);
+        if (!denemeSonucu.Basarili)
+        {
+            var model = new PdfYeniDenemeOnizleViewModel
+            {
+                Deneme = deneme,
+                SinavTuruSecenekleri = await _sinavTuruServisi.ListeleAsync(),
+                SinifSecenekleri = await _sinifServisi.ListeleAsync(),
+                Onizleme = new DenemePdfYeniDenemeOnizlemeDTO { Satirlar = satirlar, Uyarilar = denemeSonucu.HataMesajlari }
+            };
+
+            return View("PdfYeniDenemeOnizle", model);
+        }
+
+        var sonucKayitSonucu = await _denemeServisi.PdfSatirlariniKaydetAsync(denemeSonucu.Veri!.Id, satirlar);
+
+        TempData[sonucKayitSonucu.Basarili ? "BasariMesaji" : "HataMesaji"] = sonucKayitSonucu.Basarili
+            ? "Deneme oluşturuldu ve PDF'teki sonuçlar kaydedildi."
+            : string.Join(" ", sonucKayitSonucu.HataMesajlari);
+
+        return RedirectToAction(nameof(Detay), new { id = denemeSonucu.Veri.Id });
+    }
+
+    public async Task<IActionResult> PdfYukle(int denemeId)
+    {
+        var deneme = await _denemeServisi.TekGetirAsync(denemeId);
+        if (deneme is null)
+        {
+            return NotFound();
+        }
+
+        return View(new PdfYukleViewModel { Deneme = deneme });
+    }
+
+    // dosya boyutu makul bir üst sınırla tutuluyor, kurum raporları normalde birkaç megabaytı geçmiyor
+    private const long PdfAzamiBoyutBayt = 20 * 1024 * 1024;
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PdfYukle(int denemeId, IFormFile? dosya)
+    {
+        var deneme = await _denemeServisi.TekGetirAsync(denemeId);
+        if (deneme is null)
+        {
+            return NotFound();
+        }
+
+        if (dosya is null || dosya.Length == 0)
+        {
+            TempData["HataMesaji"] = "Lütfen bir PDF dosyası seçin.";
+            return View(new PdfYukleViewModel { Deneme = deneme });
+        }
+
+        if (!Path.GetExtension(dosya.FileName).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["HataMesaji"] = "Sadece PDF dosyası yüklenebilir.";
+            return View(new PdfYukleViewModel { Deneme = deneme });
+        }
+
+        if (dosya.Length > PdfAzamiBoyutBayt)
+        {
+            TempData["HataMesaji"] = "Dosya boyutu çok büyük, en fazla 20 MB yüklenebilir.";
+            return View(new PdfYukleViewModel { Deneme = deneme });
+        }
+
+        DenemePdfOnizlemeDTO onizleme;
+        await using (var akis = dosya.OpenReadStream())
+        {
+            onizleme = await _denemeServisi.PdfOnizlemeHazirlaAsync(denemeId, akis);
+        }
+
+        var sinavTuru = await _sinavTuruServisi.TekGetirAsync(deneme.SinavTuruId);
+
+        var model = new PdfOnizleViewModel
+        {
+            Deneme = deneme,
+            SinavTuru = sinavTuru ?? new SinavTuruDTO(),
+            SinifSecenekleri = await _sinifServisi.ListeleAsync(),
+            Onizleme = onizleme
+        };
+
+        return View("PdfOnizle", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    // kalabalık sınıflarda satır başına yirmi otuz alan olduğundan form hızla asp.net core'un varsayılan bin yirmi dört alan sınırını aşıyor, aşılınca antiforgery token'ı bile okunamıyordu
+    [RequestFormLimits(ValueCountLimit = 20000)]
+    public async Task<IActionResult> PdfKaydet(int denemeId, [Bind(Prefix = "Onizleme.Satirlar")] List<DenemePdfSatiriDTO> satirlar)
+    {
+        var sonuc = await _denemeServisi.PdfSatirlariniKaydetAsync(denemeId, satirlar);
+
+        TempData[sonuc.Basarili ? "BasariMesaji" : "HataMesaji"] = sonuc.Basarili
+            ? "PDF'teki sonuçlar kaydedildi."
+            : string.Join(" ", sonuc.HataMesajlari);
+
+        return RedirectToAction(nameof(Detay), new { id = denemeId });
+    }
+
     // sonuç girişi ızgarasında bir satırdan çıkılınca sayfa yenilenmeden tek satırı kaydetmek için, gövde json geldiğinden token'ı başlıktan doğruluyoruz
     [HttpPost]
     [ValidateAntiForgeryToken]

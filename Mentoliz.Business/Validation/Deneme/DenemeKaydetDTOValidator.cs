@@ -14,5 +14,7 @@ public class DenemeKaydetDTOValidator : AbstractValidator<DenemeKaydetDTO>
         RuleFor(d => d.Aciklama).MaximumLength(1000);
 
         RuleFor(d => d.Tarih).NotEmpty().WithMessage("Deneme tarihi boş bırakılamaz.");
+
+        RuleFor(d => d.SinavTuruId).GreaterThan(0).WithMessage("Sınav türü seçilmelidir.");
     }
 }

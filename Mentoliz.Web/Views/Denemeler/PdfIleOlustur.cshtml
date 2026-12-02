@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "PDF'ten Deneme Oluştur";
+}
+
+<div class="mb-3">
+    <h2 class="h5 mb-1">PDF'ten Deneme Oluştur</h2>
+    <div class="text-body-secondary small">
+        Kurumun verdiği öğrenci listesi PDF'ini yükleyin, sistem deneme adını ve öğrenci sonuçlarını kendisi okumaya çalışsın.
+        Bulamadığı bilgileri boş bırakır, bir sonraki ekranda siz tamamlarsınız.
+    </div>
+</div>
+
+<div class="rp-kart">
+    <form asp-action="PdfIleOlustur" method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Kurum raporu (PDF)</label>
+            <input type="file" name="dosya" accept="application/pdf" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Yükle ve Önizle</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div>

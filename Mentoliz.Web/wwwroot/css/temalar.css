@@ -2,25 +2,31 @@
 :root {
   --rp-golge-1: 0 1px 2px rgba(16, 24, 40, 0.04);
   --rp-golge-2: 0 4px 14px rgba(16, 24, 40, 0.08);
-  --rp-yaricap-sm: 0.5rem;
-  --rp-yaricap-md: 0.6rem;
-  --rp-yaricap-lg: 0.75rem;
+  /* eskiden 0.5/0.6/0.75rem idi, kağıt üzerine basılmış gibi dursun diye biraz daha az yuvarlatıyoruz */
+  --rp-yaricap-sm: 0.4rem;
+  --rp-yaricap-md: 0.45rem;
+  --rp-yaricap-lg: 0.6rem;
   /* kart gibi yüzeylerin hover rengi, açık modda zemin rengiyle aynı, aşağıda gece modu için ayrıca bir basamak açık tanımlanıyor */
   --rp-yuzey-hover: var(--rp-arkaplan);
   /* ana renk hem dolgu (üst çubuk, buton zemini, beyaz yazıyla birlikte) hem de yazı/ikon rengi olarak kullanılıyor, bu iki rol gece modunda çakışıyor: dolgu koyu kalmalı, yazı açık olmalı. o yüzden yazı/ikon kullanımı için ayrı bir token var, açık modda ana renkle birebir aynı */
   --rp-ana-renk-metin: var(--rp-ana-renk);
+  /* masadaki yapışkan not kağıdının rengi, tema değişse de hep aynı sarı kalıyor çünkü marka rengi değil gerçek bir not kağıdının rengi */
+  --rp-yapisan: #f3d978;
+  --rp-yapisan-katlanti: #d9bd5f;
+  --rp-yapisan-metin: #4a3c12;
 }
 
 /* beş tema da burada tanımlı, html etiketindeki data-theme özelliği hangisinin aktif olacağını belirliyor */
 /* varsayılan tema burada, data-theme hiç set edilmemişse veya "lacivert" ise bu devreye giriyor */
+/* beşi de artık klinik beyaz değil, hafif sıcak kağıt zemininde, dosya rafı yönünün kağıt hissi her temaya taşınıyor */
 :root,
 [data-theme="lacivert"] {
   --rp-ana-renk: #1b3a6b;
   --rp-ana-renk-hover: #142c52;
   --rp-vurgu: #0969da;
-  --rp-arkaplan: #f8f9fb;
-  --rp-yuzey: #ffffff;
-  --rp-kenarlik: #e3e8ef;
+  --rp-arkaplan: #f6f4ee;
+  --rp-yuzey: #fffdf8;
+  --rp-kenarlik: #e4ded0;
   --rp-metin: #1a1a1a;
   --rp-ikincil-metin: #5b6b82;
   --rp-basari: #198754;
@@ -32,9 +38,9 @@
   --rp-ana-renk: #047857;
   --rp-ana-renk-hover: #036045;
   --rp-vurgu: #10b981;
-  --rp-arkaplan: #f7faf9;
-  --rp-yuzey: #ffffff;
-  --rp-kenarlik: #dce7e2;
+  --rp-arkaplan: #f6f5ee;
+  --rp-yuzey: #fffdf8;
+  --rp-kenarlik: #e1e2d2;
   --rp-metin: #1a1a1a;
   --rp-ikincil-metin: #597268;
   --rp-basari: #16a34a;
@@ -46,9 +52,9 @@
   --rp-ana-renk: #0072f5;
   --rp-ana-renk-hover: #005bc4;
   --rp-vurgu: #0072f5;
-  --rp-arkaplan: #fafafa;
-  --rp-yuzey: #ffffff;
-  --rp-kenarlik: #ebebeb;
+  --rp-arkaplan: #f7f5ef;
+  --rp-yuzey: #fffdf8;
+  --rp-kenarlik: #e6e2d6;
   --rp-metin: #171717;
   --rp-ikincil-metin: #787774;
   --rp-basari: #198754;
@@ -60,9 +66,9 @@
   --rp-ana-renk: #5856d6;
   --rp-ana-renk-hover: #4442b0;
   --rp-vurgu: #5e6ad2;
-  --rp-arkaplan: #f5f5fa;
-  --rp-yuzey: #ffffff;
-  --rp-kenarlik: #e2e1f0;
+  --rp-arkaplan: #f6f5f3;
+  --rp-yuzey: #fffdfb;
+  --rp-kenarlik: #e3e1da;
   --rp-metin: #1a1a1a;
   --rp-ikincil-metin: #5d5a78;
   --rp-basari: #198754;
@@ -74,9 +80,9 @@
   --rp-ana-renk: #b85c38;
   --rp-ana-renk-hover: #96492d;
   --rp-vurgu: #e8a33d;
-  --rp-arkaplan: #f7f6f3;
-  --rp-yuzey: #ffffff;
-  --rp-kenarlik: #e8e2d8;
+  --rp-arkaplan: #f7f4ed;
+  --rp-yuzey: #fffcf6;
+  --rp-kenarlik: #e8e0d2;
   --rp-metin: #1a1a1a;
   --rp-ikincil-metin: #7a6f63;
   --rp-basari: #198754;
@@ -86,12 +92,13 @@
 
 /* gece modunda zemin ve metin her temada aynı koyu palete dönüyor, ana renk ve vurgu ise aşağıda tema başına ayrıca açıklaştırılıyor */
 [data-mod="koyu"] {
-  --rp-arkaplan: #14161c;
-  --rp-yuzey: #1c1f28;
-  --rp-yuzey-hover: #232733;
-  --rp-kenarlik: #2f3341;
-  --rp-metin: #e9eaee;
-  --rp-ikincil-metin: #9ba1b0;
+  /* gece masasında lamba ışığı gibi sıcak bir graphit, açık moddaki kağıt hissinin gece karşılığı */
+  --rp-arkaplan: #1a1816;
+  --rp-yuzey: #221f1a;
+  --rp-yuzey-hover: #2a2620;
+  --rp-kenarlik: #352f27;
+  --rp-metin: #ece7dc;
+  --rp-ikincil-metin: #a39c8d;
   /* koyu zeminde ince gölge neredeyse görünmüyor, derinliği zemin basamağıyla veriyoruz ama gölgeleri de biraz daha belirgin tutuyoruz */
   --rp-golge-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --rp-golge-2: 0 8px 20px rgba(0, 0, 0, 0.4);

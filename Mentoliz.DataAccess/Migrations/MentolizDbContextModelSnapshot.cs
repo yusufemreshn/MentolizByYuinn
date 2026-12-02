@@ -188,10 +188,22 @@ namespace Mentoliz.DataAccess.Migrations
                     b.Property<int>("DenemeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("GenelSira")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("GuncellemeTarihi")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("IlSira")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("IlceSira")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("KatilmadiMi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("KurumSira")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Notlar")
@@ -202,6 +214,10 @@ namespace Mentoliz.DataAccess.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("Puan")
+                        .HasPrecision(8, 3)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("SilindiMi")

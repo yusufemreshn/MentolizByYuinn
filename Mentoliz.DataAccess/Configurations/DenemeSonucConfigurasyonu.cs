@@ -10,6 +10,9 @@ public class DenemeSonucConfigurasyonu : TemelEntityKonfigurasyonu<DenemeSonuc>
     {
         builder.Property(d => d.Notlar).HasMaxLength(1000);
 
+        // kurumun verdiği puan ondalıklı geliyor, net hesaplarıyla aynı hassasiyeti kullanıyoruz
+        builder.Property(d => d.Puan).HasPrecision(8, 3);
+
         // deneme silinirse ona ait sonuçların da anlamı kalmıyor
         builder.HasOne(d => d.Deneme)
             .WithMany(d => d.Sonuclar)

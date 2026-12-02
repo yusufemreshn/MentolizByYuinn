@@ -131,20 +131,35 @@ a {
   display: none;
 }
 
+/* üst menü artık düz linkler değil, masadaki dosyalar gibi birbirinin üstüne binen sekmeler, aktif sekme öne çıkıp sayfanın zeminiyle aynı renge dönüyor */
 .rp-ustmenu a,
 .rp-ustmenu-diger {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0 0.9rem;
-  color: rgba(255, 255, 255, 0.78);
+  padding: 0 1.1rem;
+  color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   white-space: nowrap;
   position: relative;
   border: none;
-  background: none;
+  background: rgba(255, 255, 255, 0.07);
+  margin-left: -0.55rem;
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+  transform: rotate(var(--rp-sekme-don, 0deg));
+  transition: transform 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
+
+.rp-ustmenu a:first-child {
+  margin-left: 0;
+}
+
+/* her sekme bir tık farklı dönük dursun diye, masaya gelişigüzel bırakılmış dosyalar gibi */
+.rp-ustmenu a:nth-child(2) { --rp-sekme-don: 1deg; }
+.rp-ustmenu a:nth-child(3) { --rp-sekme-don: -0.8deg; }
+.rp-ustmenu a:nth-child(4) { --rp-sekme-don: 1deg; }
+.rp-ustmenu-diger { --rp-sekme-don: -1deg; }
 
 .rp-ustmenu a:hover,
 .rp-ustmenu-diger:hover {
@@ -153,38 +168,17 @@ a {
 
 .rp-ustmenu a.active,
 .rp-ustmenu-diger.active {
-  color: #ffffff;
+  color: var(--rp-ana-renk-metin);
   font-weight: 600;
+  background-color: var(--rp-yuzey);
+  transform: translateY(-3px) rotate(0deg);
+  box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.12);
+  z-index: 1;
 }
 
-/* varsayılan halde gizli, sadece aktif linkin içindeki görünür ve isimlendirilir */
+/* eski kayan çizgi göstergesi kaldırıldı, aktif sekme artık zemin rengine bürünüp öne çıkarak kendini gösteriyor, bu span artık içerik taşımıyor */
 .rp-aktif-cizgi {
   display: none;
-}
-
-.rp-ustmenu a.active .rp-aktif-cizgi {
-  display: block;
-  position: absolute;
-  left: 0.9rem;
-  right: 0.9rem;
-  bottom: 0;
-  height: 2px;
-  background-color: var(--rp-vurgu);
-  border-radius: 2px 2px 0 0;
-}
-
-/* js önceki sayfadaki linkle şimdiki link arasındaki yatay farkı --rp-cizgi-eski-x değişkenine yazıp bu sınıfı ekliyor, animation da kendiliğinden o farktan sıfıra doğru kayıyor */
-.rp-ustmenu a.active .rp-aktif-cizgi.rp-cizgi-tasin {
-  animation: rp-cizgi-kayma-anim 0.28s cubic-bezier(0.34, 1.2, 0.4, 1) both;
-}
-
-@keyframes rp-cizgi-kayma-anim {
-  from {
-    transform: translateX(var(--rp-cizgi-eski-x, 0px));
-  }
-  to {
-    transform: translateX(0);
-  }
 }
 
 .rp-icerik-alani {
@@ -412,6 +406,21 @@ a {
   border-radius: var(--rp-yaricap-md);
   padding: 1.25rem;
   box-shadow: var(--rp-golge-1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* kartın sağ üst köşesi hafifçe kıvrık kağıt gibi katlanıyor, dosya rafı yönünün imzası her kartta tekrarlanıyor */
+.rp-kart::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 14px 14px 0;
+  border-color: transparent var(--rp-kenarlik) transparent transparent;
 }
 
 .rp-kart-baslik {
@@ -459,6 +468,122 @@ a {
 .rp-kart-ikon-tehlike {
   background-color: color-mix(in srgb, var(--rp-tehlike) 14%, transparent);
   color: var(--rp-tehlike);
+}
+
+/* ---- masa nesneleri: tek sayılık özet rakamları eşit kutu olarak değil, üç farklı masa nesnesi gibi gösteriyor ---- */
+
+/* resmi ve değişmeyen bir sayı için daire içine basılmış damga, toplam öğrenci gibi kalıcı kayıtlarda kullanılıyor */
+.rp-damga {
+  width: 5.6rem;
+  height: 5.6rem;
+  border-radius: 50%;
+  border: 3px double var(--rp-ana-renk-metin);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--rp-ana-renk-metin);
+  transform: rotate(-7deg);
+  flex-shrink: 0;
+}
+
+.rp-damga .rp-damga-sayi {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-damga .rp-damga-etiket {
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-align: center;
+  padding: 0 0.3rem;
+  margin-top: 0.15rem;
+}
+
+/* bu haftaya özgü, geçici bir sayı için yapışkan not kağıdı */
+.rp-yapisan {
+  width: 6.6rem;
+  background-color: var(--rp-yapisan);
+  color: var(--rp-yapisan-metin);
+  padding: 0.7rem 0.65rem 0.8rem;
+  transform: rotate(4deg);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.14);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rp-yapisan::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0.65rem 0.65rem 0;
+  border-color: transparent var(--rp-yapisan-katlanti) transparent transparent;
+}
+
+.rp-yapisan .rp-yapisan-sayi {
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-yapisan .rp-yapisan-etiket {
+  font-size: 0.62rem;
+  line-height: 1.2;
+  margin-top: 0.2rem;
+}
+
+/* acil, dikkat gerektiren bir sayı için iğneyle tutturulmuş fiş */
+.rp-ignelifis {
+  width: 8.2rem;
+  background-color: var(--rp-yuzey);
+  border: 1px dashed var(--rp-tehlike);
+  padding: 0.65rem 0.75rem;
+  transform: rotate(-2deg);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.rp-ignelifis::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--rp-tehlike);
+}
+
+.rp-ignelifis .rp-ignelifis-sayi {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--rp-tehlike);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-ignelifis .rp-ignelifis-etiket {
+  font-size: 0.62rem;
+  color: var(--rp-ikincil-metin);
+  margin-top: 0.2rem;
+}
+
+/* üç nesne bir sırada yan yana dururken birbirine yaslanmasın diye taban çizgisi aynı hizada tutuluyor */
+.rp-masa-siradi {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+  padding: 0.2rem 0.3rem 0.5rem;
 }
 
 /* tablolardaki sayı ve tarih sütunları için, rakamlar sağa yaslı ve sabit genişlikte dizilsin diye */
@@ -532,12 +657,12 @@ a {
 
 /* ---- dikkat gerektiren öğrenci şeridi ---- */
 
-/* dikey liste yerine yan yana kayan not kağıtları, sol kenarlık risk seviyesine göre renkleniyor */
+/* dikey liste yerine masaya atılmış not kağıtları gibi üst üste binen, hafif dönük fişler, sol kenarlık risk seviyesine göre renkleniyor */
 .rp-not-seridi {
   display: flex;
-  gap: 0.75rem;
   overflow-x: auto;
-  padding-bottom: 0.3rem;
+  overflow-y: visible;
+  padding: 0.5rem 0.3rem 1.1rem;
 }
 
 .rp-not-karti {
@@ -549,15 +674,52 @@ a {
   border-radius: var(--rp-yaricap-sm);
   padding: 0.7rem 0.9rem;
   text-decoration: none;
-  transition: box-shadow 0.15s ease;
+  position: relative;
+  margin-left: -1.3rem;
+  transform: rotate(var(--rp-fis-don, -2.6deg));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, z-index 0.15s ease;
 }
 
-.rp-not-karti:hover {
+.rp-not-karti:first-child {
+  margin-left: 0;
+}
+
+.rp-not-karti:nth-child(even) {
+  --rp-fis-don: 2.2deg;
+}
+
+.rp-not-karti:nth-child(3n) {
+  --rp-fis-don: -1.4deg;
+}
+
+/* üzerine gelince masadan elle çekilip düzeltilmiş gibi öne çıkıyor */
+.rp-not-karti:hover,
+.rp-not-karti:focus-visible {
+  transform: rotate(0deg) translateY(-5px);
   box-shadow: var(--rp-golge-2);
+  z-index: 2;
+}
+
+/* iğneyle tutturulmuş hissi versin diye üst kenarda küçük bir nokta */
+.rp-not-karti::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--rp-uyari);
+  box-shadow: 0 0 0 2px var(--rp-yuzey);
 }
 
 .rp-not-karti-yuksek {
   border-left-color: var(--rp-tehlike);
+}
+
+.rp-not-karti-yuksek::before {
+  background-color: var(--rp-tehlike);
 }
 
 .rp-risk-sebep {
@@ -575,6 +737,20 @@ a {
   /* çok sütunlu tablolar (deneme sonuç girişi, çalışma programı gibi) dar ekranda veriyi kaybetmesin diye yatayda kaydırılabiliyor */
   overflow-x: auto;
   overflow-y: hidden;
+  position: relative;
+  padding-left: 0.85rem;
+}
+
+/* okul defterlerindeki kırmızı marj çizgisi, tablonun kağıt bir sayfa olduğunu hatırlatıyor */
+.rp-tablo-sarici::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--rp-tehlike);
+  opacity: 0.4;
 }
 
 .rp-tablo-sarici table {

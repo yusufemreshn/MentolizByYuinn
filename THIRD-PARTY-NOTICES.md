@@ -15,4 +15,5 @@ Bu dosya proje ilerledikçe kullanılan her paket eklendiğinde güncellenecekti
 | Inter | 4.1 | SIL Open Font License 1.1 | https://rsms.me/inter/ |
 | Chart.js | 4.4.7 | MIT | https://www.chartjs.org/ |
 | Microsoft.Web.WebView2 | 1.0.4191.47 | Microsoft Software License Terms (WebView2 SDK) | https://aka.ms/webview |
+| PdfPig | 0.1.16 | Apache-2.0 | https://github.com/UglyToad/PdfPig |
 

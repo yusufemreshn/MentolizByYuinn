@@ -36,14 +36,17 @@
             }
         </div>
     </div>
-    <div class="col-lg-5 d-flex flex-column gap-3">
-        <div class="rp-kart d-flex align-items-center justify-content-between flex-grow-1">
-            <span class="rp-kart-baslik mb-0">Toplam Öğrenci</span>
-            <span class="rp-kart-deger">@Model.ToplamOgrenciSayisi</span>
-        </div>
-        <div class="rp-kart d-flex align-items-center justify-content-between flex-grow-1">
-            <span class="rp-kart-baslik mb-0">Bu Hafta Girilen Deneme</span>
-            <span class="rp-kart-deger">@Model.BuHaftaGirilenDenemeSayisi</span>
+    <div class="col-lg-5 d-flex align-items-center justify-content-center">
+        @* toplam öğrenci kalıcı bir kayıt olduğu için damga, bu haftaki deneme sayısı geçici olduğu için yapışkan not olarak gösteriliyor *@
+        <div class="rp-masa-siradi">
+            <div class="rp-damga">
+                <span class="rp-damga-sayi">@Model.ToplamOgrenciSayisi</span>
+                <span class="rp-damga-etiket">Toplam Öğrenci</span>
+            </div>
+            <div class="rp-yapisan">
+                <span class="rp-yapisan-sayi">@Model.BuHaftaGirilenDenemeSayisi</span>
+                <span class="rp-yapisan-etiket">Bu Hafta Girilen Deneme</span>
+            </div>
         </div>
     </div>
 </div>

@@ -22,6 +22,9 @@ Surumler/
 Mentoliz.Web/App_Data/
 Yedekler/
 
+# pdf okuyucuyu denerken kullandığım gerçek sonuç örnekleri, depoya girmesin
+orneksonuclar/
+
 # ntfs klasör başlıkları
 [Dd]esktop.ini
 

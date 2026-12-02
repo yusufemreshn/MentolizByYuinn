@@ -115,6 +115,11 @@ public static class DenemeEslemeleri
             OgrenciAdSoyad = sonuc.Ogrenci is null ? string.Empty : $"{sonuc.Ogrenci.Ad} {sonuc.Ogrenci.Soyad}",
             Notlar = sonuc.Notlar,
             KatilmadiMi = sonuc.KatilmadiMi,
+            Puan = sonuc.Puan,
+            GenelSira = sonuc.GenelSira,
+            IlSira = sonuc.IlSira,
+            IlceSira = sonuc.IlceSira,
+            KurumSira = sonuc.KurumSira,
             Detaylar = detaylar,
             ToplamNet = detaylar.Sum(d => d.Net)
         };
@@ -127,6 +132,11 @@ public static class DenemeEslemeleri
         OgrenciId = sonuc.OgrenciId,
         Notlar = sonuc.Notlar,
         KatilmadiMi = sonuc.KatilmadiMi,
+        Puan = sonuc.Puan,
+        GenelSira = sonuc.GenelSira,
+        IlSira = sonuc.IlSira,
+        IlceSira = sonuc.IlceSira,
+        KurumSira = sonuc.KurumSira,
         Detaylar = sonuc.Detaylar.Select(d => d.KaydetDto()).ToList()
     };
 
@@ -135,12 +145,22 @@ public static class DenemeEslemeleri
         DenemeId = dto.DenemeId,
         OgrenciId = dto.OgrenciId,
         Notlar = dto.Notlar,
-        KatilmadiMi = dto.KatilmadiMi
+        KatilmadiMi = dto.KatilmadiMi,
+        Puan = dto.Puan,
+        GenelSira = dto.GenelSira,
+        IlSira = dto.IlSira,
+        IlceSira = dto.IlceSira,
+        KurumSira = dto.KurumSira
     };
 
     public static void Uygula(this DenemeSonucKaydetDTO dto, DenemeSonuc sonuc)
     {
         sonuc.Notlar = dto.Notlar;
         sonuc.KatilmadiMi = dto.KatilmadiMi;
+        sonuc.Puan = dto.Puan;
+        sonuc.GenelSira = dto.GenelSira;
+        sonuc.IlSira = dto.IlSira;
+        sonuc.IlceSira = dto.IlceSira;
+        sonuc.KurumSira = dto.KurumSira;
     }
 }
